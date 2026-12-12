@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100e17">
+  <meta name="description" content="JC Dela Cruz builds business automations with Zapier, n8n, and Make. Explore his workflows and request a 30-minute call.">
+  <title>JC Dela Cruz | Automation Specialist</title>
+  <style>
+    /* Change these variables to update the palette, spacing, and page width. */
+    :root {
+      color-scheme: dark;
+      --background: #100e17;
+      --panel: #181522;
+      --surface: #211b2e;
+      --ink: #f6f1fb;
+      --body: #c4bacc;
+      --muted: #a79bb2;
+      --accent: #dabdff;
+      --accent-bright: #ebd9ff;
+      --accent-ink: #241435;
+      --line: #393044;
+      --font: "Aptos", "Segoe UI", system-ui, sans-serif;
+      --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+      --content: 72rem;
+      --radius: 1.4rem;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 8.75rem; }
+    body { margin: 0; background: var(--background); color: var(--ink); font: 1rem/1.62 var(--font); }
+    h1, h2, h3, p, figure { margin: 0; }
+    img { display: block; max-inline-size: 100%; }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    ::selection { color: var(--accent-ink); background: var(--accent); }
+
+    /* Animated scenery stays behind the page and never intercepts input. */
+    .ambient { position: fixed; z-index: 0; inset: 0; pointer-events: none; overflow: hidden; }
+    .ambient::before, .ambient::after {
+      content: ""; position: absolute; width: min(56rem, 115vw); aspect-ratio: 1; border-radius: 50%;
+      animation: drift 27s ease-in-out infinite alternate;
+    }
+    .ambient::before {
+      inset: -28rem auto auto 22%; background: radial-gradient(circle, #643a7b42, transparent 68%);
+    }
+    .ambient::after {
+      inset: auto -22rem -29rem auto; background: radial-gradient(circle, #5146a045, transparent 68%);
+      animation-duration: 34s; animation-direction: alternate-reverse;
+    }
+    @keyframes drift {
+      from { transform: translate3d(-6%, 0, 0) scale(.92); }
+      to { transform: translate3d(13%, 20%, 0) scale(1.12); }
+    }
+    .page { position: relative; z-index: 1; }
+    .effects-layer { position: fixed; z-index: 10; inset: 0; overflow: hidden; pointer-events: none; }
+
+    /* Site navigation and shared components */
+    .wrap { width: min(var(--content), calc(100% - 2.5rem)); margin-inline: auto; }
+    .skip-link {
+      position: fixed; z-index: 11; inset: .6rem auto auto .7rem; padding: .6rem 1rem;
+      transform: translateY(-180%); background: var(--accent); color: var(--accent-ink); border-radius: .5rem;
+    }
+    .skip-link:focus { transform: none; }
+    .site-header {
+      position: sticky; z-index: 5; top: 0; background: #100e17f5; border-bottom: 1px solid #33293e;
+    }
+    .header-inner { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; padding-block: .75rem; }
+    .brand { display: inline-flex; gap: .65rem; align-items: center; text-decoration: none; font-weight: 750; white-space: nowrap; }
+    .monogram {
+      display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: .65rem; border: 1px solid #674780;
+      background: #31213f; color: var(--accent); font-size: .875rem; letter-spacing: -.05em;
+    }
+    .navigation { display: flex; align-items: center; justify-content: space-between; gap: .3rem; width: 100%; }
+    .navigation a {
+      min-height: 2.55rem; display: inline-flex; align-items: center; padding-inline: clamp(.28rem, 1.7vw, .75rem);
+      color: var(--body); text-decoration: none; border-radius: .5rem; font-size: .875rem; font-weight: 600; white-space: nowrap;
+      transition: color .18s ease, background-color .18s ease;
+    }
+    .navigation a:hover, .navigation a[aria-current] { color: var(--accent-bright); background: #2a2037; }
+    .navigation .nav-cta { color: var(--accent); border: 1px solid #634a78; padding-inline: .7rem; }
+    .button {
+      display: inline-flex; min-height: 3.1rem; align-items: center; justify-content: center; gap: .6rem; max-width: 100%;
+      padding: .63rem 1.06rem; color: var(--ink); background: var(--panel); border: 1px solid #50405f;
+      border-radius: .63rem; font-size: .9375rem; line-height: 1.35; font-weight: 700; text-decoration: none;
+      transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .button:hover { background: #2b2138; border-color: #8666a4; }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .button.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); box-shadow: 0 0 1.4rem #d2a6f24d; }
+    .button[aria-disabled="true"], .button:disabled { opacity: .48; cursor: default; box-shadow: none; }
+    .icon { width: 1.16rem; height: 1.16rem; flex: none; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .kicker, .section-kicker, .eyebrow {
+      color: var(--accent); text-transform: uppercase; letter-spacing: .14em; font: 700 .875rem/1.5 var(--mono);
+    }
+    .section-heading {
+      width: fit-content; color: var(--ink); font-size: clamp(2.12rem, 5.5vw, 4rem);
+      font-weight: 740; letter-spacing: -.06em; line-height: 1.03; text-wrap: balance;
+    }
+    .section-lead { color: var(--body); max-width: 40rem; margin-top: .85rem; }
+    .section-kicker + .section-heading, .kicker + .section-heading, .eyebrow + .section-heading { margin-top: .65rem; }
+
+    /* Profile and initials placeholder */
+    .hero { padding-block: clamp(2.7rem, 7vw, 6rem) 0; }
+    .hero-layout { display: grid; align-items: center; gap: 2.4rem; }
+    .hero h1 {
+      margin: .75rem 0 1rem; font-size: clamp(3rem, 10vw, 6.15rem); line-height: .98; letter-spacing: -.083em;
+      font-weight: 760; text-wrap: balance;
+    }
+    .hero h1 span { color: var(--accent); }
+    .bio { max-width: 34rem; color: var(--body); font-size: clamp(1rem, 2vw, 1.1875rem); line-height: 1.68; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.65rem; }
+    .profile-art {
+      position: relative; display: grid; place-items: center; isolation: isolate; overflow: hidden;
+      min-height: 19rem; border: 1px solid #4b3960; border-radius: var(--radius);
+      background: radial-gradient(ellipse at 53% 42%, #383055 0%, #241e36 52%, #191422 100%);
+      box-shadow: 0 1.25rem 3.2rem #08060d50;
+    }
+    .profile-art::before, .profile-art::after {
+      position: absolute; z-index: -1; inset: 0; content: "";
+    }
+    .profile-art::before {
+      background-image: linear-gradient(#ac79d117 1px, transparent 1px), linear-gradient(90deg, #ac79d117 1px, transparent 1px);
+      background-size: 1.65rem 1.65rem; mask-image: radial-gradient(ellipse, #000 18%, #0009 72%, transparent);
+    }
+    .profile-art::after {
+      inset: .85rem; border: 1px solid #a681cb25; border-radius: 1rem; pointer-events: none;
+    }
+    .profile-orbit {
+      position: relative; display: grid; place-items: center; width: min(52%, 13rem); aspect-ratio: 1;
+      border: 1px solid #a780c45e; border-radius: 50%; box-shadow: 0 0 3.5rem #b076dc23, inset 0 0 2.2rem #b076dc20;
+    }
+    .profile-orbit::before, .profile-orbit::after { content: ""; position: absolute; border-radius: inherit; }
+    .profile-orbit::before { inset: -12%; border: 1px dashed #a881c952; }
+    .profile-orbit::after { inset: 10%; border: 1px solid #f1d9ff36; }
+    .avatar {
+      display: grid; place-items: center; width: 68%; aspect-ratio: 1; border: 1px solid #f2dbff63; border-radius: 50%;
+      background: linear-gradient(145deg, #726878, #413748 80%); color: #f9ebff; box-shadow: 0 .5rem 1.6rem #170c2580;
+      font-size: clamp(2rem, 7.5vw, 4rem); font-weight: 750; line-height: 1; letter-spacing: -.085em;
+    }
+    .profile-pip { position: absolute; width: .52rem; height: .52rem; border-radius: 50%; background: #eacbff; box-shadow: 0 0 .85rem #dda2ff; }
+    .profile-pip.one { left: 10%; top: 66%; }
+    .profile-pip.two { right: 7%; top: 22%; width: .35rem; height: .35rem; }
+    .profile-tools {
+      position: absolute; inset: auto 1rem 1.3rem; display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem; padding: 0;
+      margin: 0; list-style: none;
+    }
+    .profile-tools li {
+      padding: .2rem .52rem; color: #e1d4eb; background: #211832; border: 1px solid #664c7a;
+      border-radius: .35rem; font: 400 .78rem/1.35 var(--mono);
+    }
+    .contact-strip {
+      display: grid; gap: .65rem; margin-top: 2rem; padding: 1rem 0;
+      border-block: 1px solid var(--line); font-style: normal; color: var(--body);
+    }
+    .contact-strip > *, .footer-links a { display: inline-flex; align-items: center; gap: .52rem; }
+    .contact-strip a, .footer-links a { text-decoration: none; overflow-wrap: anywhere; }
+    .contact-strip .icon, .footer-links .icon { color: var(--accent); }
+    .contact-strip a:hover, .footer-links a:hover { color: var(--accent-bright); text-decoration: underline; text-underline-offset: .2em; }
+
+    /* Workflow illustration and screenshot placeholders */
+    .section { padding-block: clamp(3.7rem, 7vw, 6rem) 0; }
+    .workflow-card { overflow: hidden; margin-top: 1.65rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .image-slot { display: grid; position: relative; background: #16121f; color: var(--accent); }
+    .image-slot > * { grid-area: 1 / 1; }
+    .image-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+    .image-slot.has-image img { opacity: 1; }
+    .image-slot.has-image .preview-fallback { visibility: hidden; }
+    .workflow-preview {
+      min-height: 17rem; display: grid; align-content: center; justify-items: stretch; gap: 1rem; padding: clamp(1rem, 4vw, 2.8rem);
+      background: radial-gradient(ellipse at 50% 100%, #3825495f, transparent 70%), radial-gradient(circle, #9a71b642 1px, transparent 1.4px);
+      background-size: auto, 18px 18px;
+    }
+    .preview-caption { position: relative; color: var(--muted); font: 400 .8125rem/1.4 var(--mono); }
+    .workflow-preview > .preview-caption { justify-self: center; }
+    .flow { display: grid; grid-template-columns: 1fr; margin: 0 auto; padding: 0; width: min(100%, 45rem); list-style: none; }
+    .flow li { display: flex; align-items: center; min-width: 0; }
+    .flow li:not(:last-child)::after {
+      content: ""; display: block; flex: 0 0 1rem; height: 1rem; background: repeating-linear-gradient(90deg,#956bb7 0 4px,transparent 4px 8px) center / 100% 1px no-repeat;
+    }
+    .flow-node {
+      display: flex; min-height: 3.5rem; align-items: center; justify-content: flex-start; gap: .75rem; flex: 1;
+      padding: .62rem; border-radius: .65rem; border: 1px solid #66507d; background: #251c35; color: #f0e4f7;
+      font-size: .875rem; font-weight: 680; line-height: 1.3;
+    }
+    .flow-node .icon {
+      width: 2rem; height: 2rem; border-radius: .45rem; background: #3a2850; color: #e0bbff; padding: .38rem;
+    }
+    .workflow-copy { border-top: 1px solid var(--line); padding: clamp(1.05rem, 3vw, 1.8rem); }
+    .workflow-copy h3 { font-weight: 720; font-size: 1.3rem; letter-spacing: -.025em; }
+    .workflow-copy p { margin-top: .38rem; max-width: 52rem; color: var(--body); }
+    .workflow-copy strong { color: var(--accent-bright); }
+
+    /* Individual tool cards */
+    .tool-grid { display: grid; gap: 1rem; margin-top: 1.65rem; }
+    .tool-card {
+      --tool-accent: #ffb489;
+      display: grid; grid-template-rows: auto 1fr; padding: 1.18rem; gap: 1.2rem;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 1rem;
+    }
+    .tool-card.n8n { --tool-accent: #ff9cb8; }
+    .tool-card.make { --tool-accent: #d5acff; }
+    .tool-card h3 { display: flex; align-items: center; gap: .65rem; margin-bottom: .6rem; font-size: 1.28rem; letter-spacing: -.025em; }
+    .tool-card p { color: var(--body); }
+    .tool-card h3 .icon {
+      width: 2.12rem; height: 2.12rem; padding: .39rem; border: 1px solid color-mix(in srgb, var(--tool-accent) 40%, transparent);
+      border-radius: .5rem; background: color-mix(in srgb, var(--tool-accent) 12%, #181522); color: var(--tool-accent);
+    }
+    .tool-card .image-slot { align-self: end; overflow: hidden; border: 1px solid var(--line); border-radius: .66rem; }
+    .tool-preview {
+      display: grid; place-items: center; align-content: center; gap: 1rem; min-height: 8.5rem; padding: .7rem;
+      background: radial-gradient(circle, #9a71b634 1px, transparent 1.4px) center / 14px 14px;
+    }
+    .mini-flow { display: flex; align-items: center; color: var(--tool-accent); }
+    .mini-flow i {
+      display: grid; place-items: center; width: 1.5rem; height: 1.36rem; border: 1px solid currentColor; border-radius: .3rem;
+      background: color-mix(in srgb, var(--tool-accent) 15%, #1a1424);
+    }
+    .mini-flow i::after { content: ""; width: .35rem; height: .35rem; border-radius: 50%; background: currentColor; }
+    .mini-flow b { width: 1rem; height: 1px; background: currentColor; opacity: .7; }
+    .n8n .mini-flow i:first-child, .make .mini-flow i:last-child { transform: rotate(45deg) scale(.78); }
+    .make .mini-flow i:first-child { width: 1.2rem; height: 1.2rem; border-radius: 50%; }
+
+    /* Front-end booking controls */
+    .booking-layout { display: grid; gap: 1.6rem; align-items: start; }
+    .booking-intro .section-heading span { white-space: nowrap; }
+    .booking-description { color: var(--body); margin-top: .95rem; max-width: 27rem; }
+    .booking-hours {
+      display: flex; align-items: center; gap: .55rem; margin-top: 1.15rem; color: var(--body);
+    }
+    .booking-hours .icon { color: var(--accent); }
+    .booking-panel {
+      min-width: 0; padding: clamp(.95rem, 3.1vw, 1.65rem); border: 1px solid #584268; border-radius: var(--radius);
+      background: linear-gradient(145deg, #21192e, var(--panel) 52%);
+    }
+    .booking-date { display: grid; gap: .38rem; }
+    .booking-date label, .booking-time legend { color: var(--ink); font-size: 1rem; font-weight: 700; }
+    .booking-date input {
+      min-height: 2.9rem; min-width: 0; width: 100%; padding: .55rem .7rem; background: var(--background);
+      color: var(--ink); border: 1px solid #6b5379; border-radius: .52rem;
+    }
+    .booking-date input::-webkit-calendar-picker-indicator { cursor: pointer; }
+    .booking-time { margin: 1rem 0 0; border: 0; min-width: 0; padding: 0; }
+    .booking-zone { color: var(--muted); font-size: .875rem; margin-bottom: .65rem; }
+    .booking-slot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.35rem), 1fr)); gap: .38rem; }
+    .booking-slot {
+      min-height: 2.75rem; padding: .34rem .28rem; border: 1px solid #544465; border-radius: .47rem;
+      background: #241c30; color: var(--ink); font-size: .875rem; font-weight: 650; line-height: 1.22;
+      transition: background-color .18s ease, border-color .18s ease;
+    }
+    .booking-slot:hover { border-color: var(--accent); background: #38264b; }
+    .booking-slot[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .booking-feedback { display: grid; justify-items: start; gap: .75rem; min-height: 2rem; margin-top: 1rem; color: var(--body); }
+    .booking-feedback p { font-size: .9375rem; }
+    .booking-panel noscript p { margin-top: .6rem; }
+    .site-footer { margin-top: clamp(3.6rem, 7vw, 6rem); border-top: 1px solid var(--line); }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; padding-block: 1.5rem; color: var(--muted); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: .55rem 1.2rem; font-size: .875rem; }
+    .footer-inner p { font-size: .875rem; }
+
+    @media (max-width: 33.99rem) {
+      .flow { gap: .35rem; }
+      .flow li { flex-direction: column; align-items: stretch; }
+      .flow li:not(:last-child)::after { background: repeating-linear-gradient(#956bb7 0 3px,transparent 3px 6px) center / 1px 100% no-repeat; }
+    }
+    @media (min-width: 34rem) {
+      html { scroll-padding-top: 5.5rem; }
+      .header-inner { flex-wrap: nowrap; }
+      .navigation { width: auto; justify-content: flex-end; gap: .25rem; }
+      .contact-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(3, 1fr); }
+      .flow-node { min-height: 5rem; justify-content: center; }
+      .flow li:not(:last-child)::after { flex-basis: clamp(1rem, 4vw, 3rem); }
+    }
+    @media (min-width: 51rem) {
+      .wrap { width: min(var(--content), calc(100% - 5rem)); }
+      .hero-layout { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.8rem, 4.5vw, 4.7rem); }
+      .hero h1 { font-size: clamp(3rem, 7.15vw, 6.15rem); }
+      .profile-art { min-height: 23rem; }
+      .contact-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.35rem; margin-top: 2.6rem; }
+      .tool-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .booking-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); }
+      .navigation { gap: .55rem; }
+    }
+    /* Short-lived click and heading feedback. Coordinates come from JavaScript. */
+    .effect-ripple, .effect-burst { position: absolute; left: var(--effect-x); top: var(--effect-y); }
+    .effect-ripple {
+      width: 2rem; aspect-ratio: 1; border: 1px solid #e0b8ffa0; border-radius: 50%;
+      box-shadow: inset 0 0 .6rem #dca7ff40, 0 0 .75rem #dca7ff50;
+      animation: ripple .74s ease-out both;
+    }
+    .effect-burst {
+      width: .34rem; aspect-ratio: 1; background: #f8e7ff; border-radius: 50%;
+      box-shadow: 0 0 .4rem #dfaaff; animation: burst .48s cubic-bezier(.14,.65,.28,1) both;
+    }
+    .effect-burst:nth-child(2n) { background: #ffb6e2; }
+    .effect-press { animation: press .3s ease-out; }
+    .heading-glow { animation: heading-glow 1.15s ease-out; }
+    @keyframes ripple {
+      from { transform: translate(-50%, -50%) scale(.3); opacity: .85; }
+      to { transform: translate(-50%, -50%) scale(5.8); opacity: 0; }
+    }
+    @keyframes burst {
+      from { transform: translate(-50%, -50%) scale(.6); opacity: 1; }
+      35% { opacity: 1; }
+      to { transform: translate(var(--effect-dx), var(--effect-dy)) scale(.25); opacity: 0; }
+    }
+    @keyframes press {
+      30% { transform: scale(.97); box-shadow: 0 0 .9rem #d2a6f280; }
+      to { transform: scale(1); }
+    }
+    @keyframes heading-glow {
+      25% { text-shadow: 0 0 .9rem #cea4f8a0; }
+      to { text-shadow: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .ambient::before, .ambient::after { animation: none; }
+      .effects-layer { display: none; }
+      .effect-press, .heading-glow { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="effects-layer" id="effects-layer" aria-hidden="true"></div>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3h3l1 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 1v3a3 3 0 0 1-3.4 3C9.6 19.3 4.7 14.4 4 6.4A3 3 0 0 1 7 3Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8.3 10.5v6m0-9v.2m3.6 2.8v6m0-4a2.3 2.3 0 0 1 4.6 0v4"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4M4 10h16"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1.25"/><rect x="15" y="15" width="6" height="6" rx="1.25"/><path d="M6 9v7a2 2 0 0 0 2 2h7"/></symbol>
+    <symbol id="i-intake" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7m-7 4h7m-7 4H12"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="m13 3-8 11h6l-1 7 9-11h-6l1-7z"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4m0 0c4 0 2-6 6-6m-6 6c4 0 2 6 6 6"/></symbol>
+    <symbol id="i-scenario" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><path d="m6.7 15.8 3.6-2.6m3.4-2.4 3.6-2.6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  </svg>
+
+  <div class="page">
+    <a class="skip-link" href="#profile">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#profile" data-effect>
+          <span class="monogram" aria-hidden="true">JC</span>
+          <span>JC Dela Cruz</span>
+        </a>
+        <nav class="navigation" aria-label="Main navigation">
+          <a href="#profile" data-nav data-effect aria-current="location">Profile</a>
+          <a href="#workflows" data-nav data-effect>Workflows</a>
+          <a href="#tools" data-nav data-effect>Tools</a>
+          <a class="nav-cta" href="#booking" data-nav data-effect>Book a Call</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="profile" aria-labelledby="profile-title">
+        <div class="wrap">
+          <div class="hero-layout">
+            <div class="hero-copy">
+              <p class="kicker">Automation specialist</p>
+              <h1 class="section-heading" id="profile-title">JC Dela Cruz<span aria-hidden="true">.</span></h1>
+              <p class="bio">I'm JC Dela Cruz, an automation specialist based in Manila. I help businesses streamline operations with Zapier, n8n, and Make—turning complex workflows into simple, reliable systems.</p>
+              <div class="hero-ctas">
+                <a class="button primary" href="#booking" data-effect><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Book a Call</a>
+                <a class="button" href="#workflows" data-effect><svg class="icon" aria-hidden="true"><use href="#i-flow"/></svg>View Workflows</a>
+              </div>
+            </div>
+            <div class="profile-art">
+              <div class="profile-orbit">
+                <!-- Replace the initials with a profile photo when you're ready. -->
+                <div class="avatar" role="img" aria-label="Profile photo placeholder with the initials JC">JC</div>
+                <span class="profile-pip one" aria-hidden="true"></span><span class="profile-pip two" aria-hidden="true"></span>
+              </div>
+              <ul class="profile-tools" aria-label="Automation platforms">
+                <li>Zapier</li><li>n8n</li><li>Make</li>
+              </ul>
+            </div>
+          </div>
+          <address class="contact-strip">
+            <a href="mailto:jc.dela.cruz99999@gmail.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>jc.dela.cruz99999@gmail.com</a>
+            <a href="tel:+639603535885"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>+63 9603535885</a>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Manila, Philippines</span>
+            <a href="https://www.linkedin.com/in/jc-dela-cruz-80a189438/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+          </address>
+        </div>
+      </section>
+
+      <section class="section" id="workflows" aria-labelledby="workflows-title">
+        <div class="wrap">
+          <h2 class="section-heading" id="workflows-title">My Workflows</h2>
+          <p class="section-lead">See how I connect the tools teams already use to automate everyday work.</p>
+          <figure class="workflow-card">
+            <!-- Save the actual diagram beside this file as workflow-main.png, or update src and alt below. -->
+            <div class="image-slot">
+              <img src="workflow-main.png" alt="Lead capture and follow-up automation workflow diagram">
+              <div class="workflow-preview preview-fallback">
+                <ol class="flow" aria-label="Example workflow steps">
+                  <li><div class="flow-node"><svg class="icon" aria-hidden="true"><use href="#i-intake"/></svg>Capture lead</div></li>
+                  <li><div class="flow-node"><svg class="icon" aria-hidden="true"><use href="#i-flow"/></svg>Route to CRM</div></li>
+                  <li><div class="flow-node"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Send follow-up</div></li>
+                </ol>
+                <span class="preview-caption">Illustrative workflow</span>
+              </div>
+            </div>
+            <figcaption class="workflow-copy">
+              <h3>Lead Capture &amp; Follow-up</h3>
+              <p>This automated workflow captures incoming leads, routes them to the CRM, and triggers follow-ups across platforms. It reduces manual data entry by <strong>80%</strong> and helps the team respond consistently.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" id="tools" aria-labelledby="tools-title">
+        <div class="wrap">
+          <h2 class="section-heading" id="tools-title">Automation Tools</h2>
+          <div class="tool-grid">
+            <!-- Add the three screenshots beside this file using the filenames below. Update alt text to match each screenshot. -->
+            <article class="tool-card zapier">
+              <div>
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>Zapier</h3>
+                <p>I use Zapier’s library of 5,000+ app integrations to automate repetitive work without code, from routing new leads to triggering email sequences.</p>
+              </div>
+              <div class="image-slot">
+                <img src="zapier-workflow.png" alt="Zapier workflow screenshot">
+                <div class="tool-preview preview-fallback">
+                  <span class="mini-flow" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i></span>
+                  <span class="preview-caption">Screenshot placeholder</span>
+                </div>
+              </div>
+            </article>
+            <article class="tool-card n8n">
+              <div>
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-branch"/></svg>n8n</h3>
+                <p>I build complex, self-hosted workflows with custom logic and API integrations, giving teams control over how their automations run.</p>
+              </div>
+              <div class="image-slot">
+                <img src="n8n-workflow.png" alt="n8n workflow screenshot">
+                <div class="tool-preview preview-fallback">
+                  <span class="mini-flow" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i></span>
+                  <span class="preview-caption">Screenshot placeholder</span>
+                </div>
+              </div>
+            </article>
+            <article class="tool-card make">
+              <div>
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-scenario"/></svg>Make</h3>
+                <p>I build visual workflows in Make to connect apps, transform data, and route it between systems.</p>
+              </div>
+              <div class="image-slot">
+                <img src="make-workflow.png" alt="Make workflow screenshot">
+                <div class="tool-preview preview-fallback">
+                  <span class="mini-flow" aria-hidden="true"><i></i><b></b><i></i><b></b><i></i></span>
+                  <span class="preview-caption">Screenshot placeholder</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Booking runs in the browser. Visitors send their requests by email. -->
+      <section id="booking" class="section booking-section" aria-labelledby="booking-heading">
+        <div class="wrap booking-layout">
+          <div class="booking-intro">
+            <p class="eyebrow">Get in touch</p>
+            <h2 id="booking-heading" class="section-heading">Book a <span>30-Minute</span> Call</h2>
+            <p class="booking-description">Tell me where your team spends time on manual work. We’ll talk through your workflow and look for opportunities to automate it.</p>
+            <p class="booking-hours"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>8:00 AM–10:00 PM daily</p>
+          </div>
+
+          <div class="booking-panel">
+            <div class="booking-date">
+              <label for="booking-date">Choose a date</label>
+              <input type="date" id="booking-date" required>
+            </div>
+            <fieldset class="booking-time" aria-describedby="booking-zone">
+              <legend>Choose a time</legend>
+              <p class="booking-zone" id="booking-zone">Manila time (GMT+8)</p>
+              <div class="booking-slot-grid" id="booking-slot-grid"></div>
+            </fieldset>
+            <div class="booking-feedback">
+              <p id="booking-status" role="status" aria-atomic="true">Choose a time to prepare your email request.</p>
+              <a id="booking-mail" class="button primary" data-effect hidden>Email to confirm</a>
+            </div>
+            <noscript><p>Enable JavaScript to choose a time, or <a href="mailto:jc.dela.cruz99999@gmail.com">email JC</a> to request a call.</p></noscript>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© <span id="copyright-year">2026</span> JC Dela Cruz</p>
+        <nav class="footer-links" aria-label="Contact links">
+          <a href="mailto:jc.dela.cruz99999@gmail.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>Email</a>
+          <a href="tel:+639603535885"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Phone</a>
+          <a href="https://www.linkedin.com/in/jc-dela-cruz-80a189438/" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Show each actual image when it loads. Until then, use its in-page fallback.
+    document.querySelectorAll(".image-slot img").forEach((image) => {
+      const slot = image.closest(".image-slot");
+      const fallback = slot.querySelector(".preview-fallback");
+      const showImage = () => {
+        slot.classList.add("has-image");
+        image.removeAttribute("aria-hidden");
+        fallback.setAttribute("aria-hidden", "true");
+      };
+      image.setAttribute("aria-hidden", "true");
+      image.addEventListener("load", showImage, { once: true });
+      if (image.complete && image.naturalWidth > 0) showImage();
+    });
+    document.querySelector("#copyright-year").textContent =
+      new Intl.DateTimeFormat("en", { year: "numeric", timeZone: "Asia/Manila" }).format(new Date());
+
+    // Background ripples and control bursts only use the animation layer while they play.
+    (() => {
+      const layer = document.getElementById('effects-layer');
+      const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const classTimers = new WeakMap();
+
+      function animateClass(element, className, duration) {
+        window.clearTimeout(classTimers.get(element));
+        element.classList.add(className);
+        classTimers.set(element, window.setTimeout(() => {
+          element.classList.remove(className);
+          classTimers.delete(element);
+        }, duration));
+      }
+
+      function addEffect(particle, x, y) {
+        particle.style.setProperty('--effect-x', `${x}px`);
+        particle.style.setProperty('--effect-y', `${y}px`);
+        layer.append(particle);
+        // Cap the number of temporary elements during rapid, repeated taps.
+        if (layer.childElementCount > 42) layer.firstElementChild.remove();
+        window.setTimeout(() => particle.remove(), 850);
+      }
+
+      document.addEventListener('click', (event) => {
+        if (motionPreference.matches || !(event.target instanceof Element)) return;
+
+        const target = event.target;
+        const control = target.closest('a[href], button, [role="button"], [role="link"], [data-effect]');
+        if (control) {
+          if (control.matches(':disabled, [aria-disabled="true"]')) return;
+
+          const bounds = control.getBoundingClientRect();
+          const x = bounds.left + bounds.width / 2;
+          const y = bounds.top + bounds.height / 2;
+          animateClass(control, 'effect-press', 330);
+
+          for (let index = 0; index < 7; index += 1) {
+            const dot = document.createElement('span');
+            const angle = index * Math.PI * 2 / 7;
+            const distance = 27 + index % 3 * 9;
+            dot.className = 'effect-burst';
+            dot.style.setProperty('--effect-dx', `${Math.cos(angle) * distance}px`);
+            dot.style.setProperty('--effect-dy', `${Math.sin(angle) * distance}px`);
+            addEffect(dot, x, y);
+          }
+
+          // Native anchors preserve the URL, history, and keyboard behavior.
+          // Also glow when a link points to a heading already on screen.
+          if (control.matches('a[href^="#"]') && control.hash) {
+            const heading = document.getElementById(control.hash.slice(1))?.querySelector('.section-heading');
+            const headingBounds = heading?.getBoundingClientRect();
+            if (headingBounds && headingBounds.top >= 0 && headingBounds.bottom <= window.innerHeight) {
+              animateClass(heading, 'heading-glow', 1200);
+            }
+          }
+          return;
+        }
+
+        if (!event.detail || target.closest('input, select, textarea, label, summary, [contenteditable="true"]')) return;
+        const ripple = document.createElement('span');
+        ripple.className = 'effect-ripple';
+        addEffect(ripple, event.clientX, event.clientY);
+      });
+
+      if ('IntersectionObserver' in window) {
+        const headingObserver = new IntersectionObserver((entries) => {
+          if (motionPreference.matches) return;
+          for (const entry of entries) {
+            if (entry.intersectionRatio >= 0.55) animateClass(entry.target, 'heading-glow', 1200);
+          }
+        }, { threshold: 0.55 });
+        document.querySelectorAll('.section-heading').forEach((heading) => headingObserver.observe(heading));
+      }
+
+      // Update the navigation once per animation frame during scrolling or resizing.
+      const navLinks = [...document.querySelectorAll('a[data-nav]')];
+      const sections = ['profile', 'workflows', 'tools', 'booking']
+        .map((id) => document.getElementById(id));
+      let frame = 0;
+      let activeId;
+
+      function updateNav() {
+        frame = 0;
+        const marker = window.innerHeight * 0.34;
+        let active = sections[0];
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= marker) active = section;
+        }
+        const pageBottom = window.scrollY + window.innerHeight;
+        if (window.scrollY > 0 && pageBottom >= document.documentElement.scrollHeight - 2) {
+          active = sections.at(-1);
+        }
+        if (active.id === activeId) return;
+
+        activeId = active.id;
+        for (const link of navLinks) {
+          if (link.hash === `#${activeId}`) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+
+      function scheduleNavUpdate() {
+        if (!frame) frame = window.requestAnimationFrame(updateNav);
+      }
+
+      window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+      window.addEventListener('resize', scheduleNavUpdate);
+      window.addEventListener('pageshow', scheduleNavUpdate);
+      scheduleNavUpdate();
+    })();
+
+    // Booking hours, duration, and contact address are defined here.
+    (() => {
+      const email = 'jc.dela.cruz99999@gmail.com';
+      const firstStart = 8 * 60;
+      const closingTime = 22 * 60;
+      const duration = 30;
+      const dateInput = document.querySelector('#booking-date');
+      const slotGrid = document.querySelector('#booking-slot-grid');
+      const status = document.querySelector('#booking-status');
+      const mailLink = document.querySelector('#booking-mail');
+      const manilaClock = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+      });
+      const calendarDate = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      });
+      let selectedMinute = null;
+      let renderedDate;
+      let renderedFirstSlot;
+
+      function getManilaTime() {
+        const parts = Object.fromEntries(manilaClock.formatToParts(new Date())
+          .map(({ type, value }) => [type, value]));
+        return {
+          date: `${parts.year}-${parts.month}-${parts.day}`,
+          minute: Number(parts.hour) * 60 + Number(parts.minute),
+        };
+      }
+
+      function formatSlot(minute) {
+        const hour = Math.floor(minute / 60);
+        const minutes = String(minute % 60).padStart(2, '0');
+        return `${hour % 12 || 12}:${minutes} ${hour < 12 ? 'AM' : 'PM'}`;
+      }
+
+      function updateConfirmation(date, firstSlot) {
+        if (selectedMinute === null) {
+          mailLink.hidden = true;
+          mailLink.removeAttribute('href');
+          if (!date) {
+            status.textContent = 'Choose today or a future date in Manila.';
+          } else if (firstSlot + duration > closingTime) {
+            status.textContent = 'All start times have passed for this date. Choose another day.';
+          } else {
+            status.textContent = 'Choose a time to prepare your email request.';
+          }
+          return;
+        }
+
+        const displayDate = calendarDate.format(dateInput.valueAsDate);
+        const time = formatSlot(selectedMinute);
+        status.textContent = `You selected ${displayDate} at ${time} (GMT+8). Please email me to confirm.`;
+        const subject = `30-minute call request for ${displayDate}`;
+        const body = `Hi JC,\n\nI'd like to request a 30-minute call on ${displayDate} at ${time} (GMT+8). Please let me know if this time works for you.\n\nThanks!`;
+        mailLink.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        mailLink.hidden = false;
+      }
+
+      function refreshSlots() {
+        const now = getManilaTime();
+        dateInput.min = now.date;
+        const date = dateInput.validity.valid ? dateInput.value : '';
+        // Keep future dates at 8:00 AM and show only start times still ahead today.
+        const firstSlot = date === now.date
+          ? Math.max(firstStart, (Math.floor(now.minute / duration) + 1) * duration)
+          : firstStart;
+        if (date === renderedDate && firstSlot === renderedFirstSlot) return;
+
+        if (date !== renderedDate || (selectedMinute !== null && selectedMinute < firstSlot)) {
+          selectedMinute = null;
+        }
+        renderedDate = date;
+        renderedFirstSlot = firstSlot;
+
+        const slots = document.createDocumentFragment();
+        for (let time = firstSlot; date && time + duration <= closingTime; time += duration) {
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'booking-slot';
+          slot.dataset.minute = time;
+          slot.dataset.effect = '';
+          slot.setAttribute('aria-pressed', String(time === selectedMinute));
+          slot.textContent = formatSlot(time);
+          slots.append(slot);
+        }
+        slotGrid.replaceChildren(slots);
+        updateConfirmation(date, firstSlot);
+      }
+
+      const now = getManilaTime();
+      const tomorrow = new Date(Date.parse(`${now.date}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+      dateInput.value = now.minute < closingTime - duration ? now.date : tomorrow;
+      refreshSlots();
+
+      dateInput.addEventListener('change', refreshSlots);
+      window.addEventListener('focus', refreshSlots);
+      slotGrid.addEventListener('click', (event) => {
+        const clickedSlot = event.target.closest('button[data-minute]');
+        if (!clickedSlot) return;
+        refreshSlots();
+        const nextSlot = slotGrid.querySelector(`[data-minute="${clickedSlot.dataset.minute}"]`);
+        if (!nextSlot) return;
+        slotGrid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        selectedMinute = Number(nextSlot.dataset.minute);
+        nextSlot.setAttribute('aria-pressed', 'true');
+        if (nextSlot !== clickedSlot) nextSlot.focus();
+        updateConfirmation(renderedDate, renderedFirstSlot);
+      });
+      mailLink.addEventListener('click', (event) => {
+        refreshSlots();
+        if (selectedMinute === null) event.preventDefault();
+      });
+    })();
+  </script>
+</body>
+</html>
